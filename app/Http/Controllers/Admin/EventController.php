@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Models\Event;
 use App\Models\Kategori;
 
@@ -41,6 +42,12 @@ class EventController extends Controller
             'gambar' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
+        $ticketData = $request->validate([
+            'tipe' => 'required|in:reguler,premium',
+            'harga' => 'required|numeric|min:0|max:99999999.99',
+            'stok' => 'required|integer|min:0',
+        ]);
+
         // Handle file upload
         if ($request->hasFile('gambar')) {
             $imageName = time().'.'.$request->gambar->extension();
@@ -50,9 +57,15 @@ class EventController extends Controller
 
         $validatedData['user_id'] = auth()->user()->id ?? null;
 
-        Event::create($validatedData);
+        // Simpan event dan ticket sekaligus; jika salah satu gagal, keduanya dibatalkan
+        $event = DB::transaction(function () use ($validatedData, $ticketData) {
+            $event = Event::create($validatedData);
+            $event->tikets()->create($ticketData);
 
-        return redirect()->route('admin.events.index')->with('success', 'Event berhasil ditambahkan.');
+            return $event;
+        });
+
+        return redirect()->route('admin.events.show', $event->id)->with('success', 'Event dan ticket berhasil ditambahkan.');
     }
 
     /**

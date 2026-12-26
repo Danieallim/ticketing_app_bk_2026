@@ -98,7 +98,7 @@
                             class="file-input file-input-bordered w-full"
                             required />
                         <label class="label">
-                            <span class="label-text-alt">Format: JPG, PNG, max 5MB</span>
+                            <span class="label-text-alt">Format: JPG, PNG, max 2MB</span>
                         </label>
                     </div>
 
@@ -118,7 +118,7 @@
                     <!-- Tombol Submit -->
                     <div class="card-actions justify-end mt-6">
                         <button type="reset" class="btn btn-ghost">Reset</button>
-                        <button type="submit" class="btn btn-primary">Simpan Event</button>
+                        <button type="submit" id="saveEventBtn" class="btn btn-primary" formnovalidate>Simpan Event</button>
                     </div>
                 </form>
             </div>
@@ -132,6 +132,42 @@
             <span>Event berhasil disimpan!</span>
         </div>
     </div>
+
+    <!-- Add Ticket Modal (isian ikut terkirim bersama eventForm) -->
+    <dialog id="add_ticket_modal" class="modal">
+        <div class="modal-box">
+            <h3 class="text-lg font-bold mb-4">Tambah Ticket</h3>
+
+            <div class="form-control mb-4">
+                <label class="label">
+                    <span class="label-text font-semibold">Tipe Ticket</span>
+                </label>
+                <select name="tipe" form="eventForm" class="select select-bordered w-full" required>
+                    <option value="" disabled selected>Pilih Tipe Ticket</option>
+                    <option value="reguler">Regular</option>
+                    <option value="premium">Premium</option>
+                </select>
+            </div>
+            <div class="form-control mb-4">
+                <label class="label">
+                    <span class="label-text font-semibold">Harga</span>
+                </label>
+                <input type="number" name="harga" form="eventForm" min="0" placeholder="Contoh: 50000"
+                    class="input input-bordered w-full" required />
+            </div>
+            <div class="form-control mb-4">
+                <label class="label">
+                    <span class="label-text font-semibold">Stok</span>
+                </label>
+                <input type="number" name="stok" form="eventForm" min="0" placeholder="Contoh: 100"
+                    class="input input-bordered w-full" required />
+            </div>
+            <div class="modal-action">
+                <button type="submit" form="eventForm" id="saveTicketBtn" class="btn btn-primary">Simpan</button>
+                <button type="button" class="btn" onclick="add_ticket_modal.close()">Batal</button>
+            </div>
+        </div>
+    </dialog>
 
     <script>
         const form = document.getElementById('eventForm');
@@ -151,6 +187,26 @@
                 };
                 reader.readAsDataURL(file);
             }
+        });
+
+        // Simpan Event: cek isian event dulu, lalu buka pop up ticket
+        const ticketModal = document.getElementById('add_ticket_modal');
+        document.getElementById('saveEventBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+
+            // Tombol Enter di dalam pop up juga memicu klik ini
+            if (ticketModal.open) {
+                form.requestSubmit(document.getElementById('saveTicketBtn'));
+                return;
+            }
+
+            const invalid = [...form.elements].find(el => !ticketModal.contains(el) && !el.checkValidity());
+            if (invalid) {
+                invalid.reportValidity();
+                return;
+            }
+
+            ticketModal.showModal();
         });
 
         // Handle reset

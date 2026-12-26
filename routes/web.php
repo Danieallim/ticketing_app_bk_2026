@@ -17,7 +17,9 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/events/{event}', [UserEventController::class, 'show'])->name('events.show');
 
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    $destination = auth()->user()->role === 'admin' ? 'admin.dashboard' : 'home';
+
+    return redirect()->route($destination);
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
