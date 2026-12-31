@@ -24,6 +24,9 @@ class OrderController extends Controller
     // show a specific order
     public function show(Order $order)
     {
+        // Pesanan hanya boleh dilihat oleh pemiliknya
+        abort_if($order->user_id != Auth::id(), 403);
+
         $order->load('detailOrders.tiket', 'event');
         return view('orders.show', compact('order'));
     }
